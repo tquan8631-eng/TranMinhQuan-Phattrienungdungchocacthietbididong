@@ -1,0 +1,36 @@
+# === Firebase ===
+**/firebase-service-account.json
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options.dart
+
+# === Facebook & Google API Keys ===
+# strings.xml contains Facebook App ID and Client Token
+fontend/fontend/android/app/src/main/res/values/strings.xml
+
+# === Key hash ===
+**/keyhash.txt
+
+# === Backend credentials ===
+backend/backend/backend/src/main/resources/application.properties
+
+# === Flutter build ===
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/*.iml
+
+# === Java/Maven build ===
+**/target/
+**/.gradle/
+
+# === IDE ===
+**/.idea/
+**/.vscode/
+**/.qodo/
+
+# === OS files ===
+.DS_Store
+Thumbs.db
