@@ -19,11 +19,9 @@ public class HomeController {
 
     @GetMapping
     public Map<String, List<HomeProductResponse>> home() {
-        List<Product> products = productRepository.findAll();
-
         return Map.of(
-                "newProducts", mapProducts(products),
-                "saleProducts", mapProducts(products)
+                "newProducts", mapProducts(productRepository.findByTagName("NEW")),
+                "saleProducts", mapProducts(productRepository.findByTagName("SALE"))
         );
     }
 

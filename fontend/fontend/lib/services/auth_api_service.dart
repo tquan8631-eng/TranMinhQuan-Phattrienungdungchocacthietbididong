@@ -152,7 +152,7 @@ class AuthApiService {
         }
       }
     }
-
+  
     return fallback;
   }
 }

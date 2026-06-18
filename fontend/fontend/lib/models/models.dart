@@ -1,17 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  models.dart – Flutter models tích hợp Spring Boot API
-//
-//  Database PostgreSQL:
-//    id BIGSERIAL / Java Long → Flutter int
-//
-//  Mapping backend → Flutter:
-//    id                         → id
-//    productName                 → name
-//    salePrice                   → price
-//    comparePrice                → originalPrice
-//    image / imageUrl / thumbnailUrl → imageUrl
-//    discountPercent             → discountPercent
-//    shortDescription            → brand
 // ─────────────────────────────────────────────────────────────────────────────
 
 class Product {
@@ -77,12 +65,9 @@ class Product {
 
     return Product(
       id: _toInt(json['id']),
-      name: json['productName']?.toString() ??
-          json['name']?.toString() ??
-          '',
-      brand: json['shortDescription']?.toString() ??
-          json['brand']?.toString() ??
-          '',
+      name: json['productName']?.toString() ?? json['name']?.toString() ?? '',
+      brand:
+          json['shortDescription']?.toString() ?? json['brand']?.toString() ?? '',
       price: salePrice,
       originalPrice: comparePrice,
       imageUrl: json['imageUrl']?.toString() ??
@@ -94,8 +79,8 @@ class Product {
       quantity: _toInt(json['quantity']),
       published: (json['published'] as bool?) ?? true,
       slug: json['slug']?.toString(),
-      productDescription: json['productDescription']?.toString() ??
-          json['description']?.toString(),
+      productDescription:
+          json['productDescription']?.toString() ?? json['description']?.toString(),
       sku: json['sku']?.toString(),
       rating: _toDouble(json['rating']),
       reviewCount: _toInt(json['reviewCount']),
@@ -130,10 +115,6 @@ class Product {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  ApiCategory – mapping CategoryDTO
-// ─────────────────────────────────────────────────────────────────────────────
-
 class ApiCategory {
   final int id;
   final int? parentId;
@@ -159,9 +140,8 @@ class ApiCategory {
     return ApiCategory(
       id: _toInt(json['id']),
       parentId: _toNullableInt(json['parentId'] ?? json['parent_id']),
-      categoryName: json['categoryName']?.toString() ??
-          json['category_name']?.toString() ??
-          '',
+      categoryName:
+          json['categoryName']?.toString() ?? json['category_name']?.toString() ?? '',
       categoryDescription: json['categoryDescription']?.toString() ??
           json['category_description']?.toString(),
       image: json['image']?.toString(),
@@ -185,10 +165,6 @@ class ApiCategory {
     return int.tryParse(v.toString());
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  ApiSlideshow – mapping SlideshowDTO
-// ─────────────────────────────────────────────────────────────────────────────
 
 class ApiSlideshow {
   final int id;
@@ -215,10 +191,9 @@ class ApiSlideshow {
       title: json['title']?.toString(),
       image: json['image']?.toString() ?? '',
       description: json['description']?.toString(),
-      btnLabel: json['btnLabel']?.toString() ??
-          json['btn_label']?.toString(),
-      destinationUrl: json['destinationUrl']?.toString() ??
-          json['destination_url']?.toString(),
+      btnLabel: json['btnLabel']?.toString() ?? json['btn_label']?.toString(),
+      destinationUrl:
+          json['destinationUrl']?.toString() ?? json['destination_url']?.toString(),
       displayOrder: _toInt(json['displayOrder'] ?? json['display_order']),
     );
   }
@@ -230,10 +205,6 @@ class ApiSlideshow {
     return int.tryParse(v.toString()) ?? 0;
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  CartItem
-// ─────────────────────────────────────────────────────────────────────────────
 
 class CartItem {
   final Product product;
@@ -249,18 +220,16 @@ class CartItem {
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  Order
-// ─────────────────────────────────────────────────────────────────────────────
-
 class Order {
   final String orderNumber;
   final String date;
   final String trackingNumber;
   final int quantity;
   final double totalAmount;
-  final String status;
+  String status;
   final List<CartItem> items;
+
+  bool reviewed;
 
   Order({
     required this.orderNumber,
@@ -270,12 +239,9 @@ class Order {
     required this.totalAmount,
     required this.status,
     required this.items,
+    this.reviewed = false,
   });
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  Review
-// ─────────────────────────────────────────────────────────────────────────────
 
 class Review {
   final String userName;
@@ -293,10 +259,6 @@ class Review {
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  HomeResponse
-// ─────────────────────────────────────────────────────────────────────────────
-
 class HomeResponse {
   final List<Product> newProducts;
   final List<Product> saleProducts;
@@ -308,19 +270,13 @@ class HomeResponse {
 
   factory HomeResponse.fromJson(Map<String, dynamic> json) {
     return HomeResponse(
-      newProducts: (json["newProducts"] as List? ?? [])
-          .map((e) => Product.fromJson(e))
-          .toList(),
-      saleProducts: (json["saleProducts"] as List? ?? [])
-          .map((e) => Product.fromJson(e))
-          .toList(),
+      newProducts:
+          (json["newProducts"] as List? ?? []).map((e) => Product.fromJson(e)).toList(),
+      saleProducts:
+          (json["saleProducts"] as List? ?? []).map((e) => Product.fromJson(e)).toList(),
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  AppData – dữ liệu mẫu
-// ─────────────────────────────────────────────────────────────────────────────
 
 class AppData {
   static List<Review> reviews = [
@@ -363,4 +319,4 @@ class AppData {
       items: [],
     ),
   ];
-}
+} 

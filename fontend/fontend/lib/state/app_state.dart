@@ -41,7 +41,6 @@ class AppState extends ChangeNotifier {
   List<ApiCategory> get rootCategories => _rootCategories;
   List<ApiCategory> get categoryChildren => _categoryChildren;
 
-  // Giữ lại getter này để các màn cũ đang dùng state.categories không lỗi
   List<ApiCategory> get categories => _categoryChildren;
 
   bool get isLoadingCategories => _isLoadingCategories;
@@ -95,67 +94,143 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  double get cartTotal =>
-      cartItems.fold(0, (sum, item) => sum + item.product.price * item.quantity);
+  double get cartTotal {
+    return cartItems.fold(
+      0,
+      (sum, item) => sum + item.product.price * item.quantity,
+    );
+  }
 
-  int get cartCount => cartItems.fold(0, (sum, item) => sum + item.quantity);
+  int get cartCount {
+    return cartItems.fold(
+      0,
+      (sum, item) => sum + item.quantity,
+    );
+  }
+
+  // ── Orders ───────────────────────────────────────────────────────────────
+  List<Order> orders = [];
+
+  void createOrder({
+    double? totalAmount,
+    String status = 'Delivered',
+  }) {
+    if (cartItems.isEmpty) return;
+
+    final now = DateTime.now();
+
+    final order = Order(
+      orderNumber: now.millisecondsSinceEpoch.toString(),
+      date:
+          '${now.day.toString().padLeft(2, '0')}-${now.month.toString().padLeft(2, '0')}-${now.year}',
+      trackingNumber: 'TRK${now.millisecondsSinceEpoch}',
+      quantity: cartCount,
+      totalAmount: totalAmount ?? cartTotal,
+      status: status,
+      items: cartItems
+          .map(
+            (item) => CartItem(
+              product: item.product,
+              quantity: item.quantity,
+              selectedSize: item.selectedSize,
+              selectedColor: item.selectedColor,
+            ),
+          )
+          .toList(),
+      reviewed: false,
+    );
+
+    orders.insert(0, order);
+    cartItems.clear();
+    notifyListeners();
+  }
+
+  void markOrderReviewed(Order order) {
+    order.reviewed = true;
+    notifyListeners();
+  }
 
   // ── Favorites ────────────────────────────────────────────────────────────
   List<Product> favoriteProducts = [];
 
   void toggleFavorite(Product product) {
-    if (favoriteProducts.any((p) => p.id == product.id)) {
+    final exists = favoriteProducts.any((p) => p.id == product.id);
+
+    if (exists) {
       favoriteProducts.removeWhere((p) => p.id == product.id);
-      product.isFavorite = false;
+      _setFavoriteEverywhere(product.id, false);
     } else {
       favoriteProducts.add(product);
-      product.isFavorite = true;
+      _setFavoriteEverywhere(product.id, true);
     }
 
     notifyListeners();
   }
 
-  bool isFavorite(Product product) =>
-      favoriteProducts.any((p) => p.id == product.id);
+  void _setFavoriteEverywhere(int productId, bool value) {
+    for (final p in _products) {
+      if (p.id == productId) p.isFavorite = value;
+    }
+
+    for (final p in _newProducts) {
+      if (p.id == productId) p.isFavorite = value;
+    }
+
+    for (final p in _saleProducts) {
+      if (p.id == productId) p.isFavorite = value;
+    }
+
+    for (final p in favoriteProducts) {
+      if (p.id == productId) p.isFavorite = value;
+    }
+  }
+
+  bool isFavorite(Product product) {
+    return favoriteProducts.any((p) => p.id == product.id);
+  }
 
   Future<void> loadProducts({bool force = false}) async {
-  if (_isLoadingProducts) return;
+    if (_isLoadingProducts) return;
 
-  _isLoadingProducts = true;
-  _productsError = null;
-  notifyListeners();
-
-  try {
-    final Map<String, dynamic> home = await _api.fetchHome();
-
-    final List<dynamic> newJson =
-        List<dynamic>.from(home['newProducts'] ?? []);
-
-    final List<dynamic> saleJson =
-        List<dynamic>.from(home['saleProducts'] ?? []);
-
-    _newProducts = newJson
-        .map((e) => Product.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
-
-    _saleProducts = saleJson
-        .map((e) => Product.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
-
-    _products = [
-      ..._newProducts,
-      ..._saleProducts,
-    ];
-  } catch (e) {
-    _productsError = _friendlyError(e);
-    _newProducts = [];
-    _saleProducts = [];
-    _products = [];
-  } finally {
-    _isLoadingProducts = false;
+    _isLoadingProducts = true;
+    _productsError = null;
     notifyListeners();
+
+    try {
+      final Map<String, dynamic> home = await _api.fetchHome();
+
+      final List<dynamic> newJson =
+          List<dynamic>.from(home['newProducts'] ?? []);
+
+      final List<dynamic> saleJson =
+          List<dynamic>.from(home['saleProducts'] ?? []);
+
+      _newProducts = newJson
+          .map((e) => Product.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+
+      _saleProducts = saleJson
+          .map((e) => Product.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+
+      _products = [
+        ..._newProducts,
+        ..._saleProducts,
+      ];
+
+      for (final fav in favoriteProducts) {
+        _setFavoriteEverywhere(fav.id, true);
+      }
+    } catch (e) {
+      _productsError = _friendlyError(e);
+      _newProducts = [];
+      _saleProducts = [];
+      _products = [];
+    } finally {
+      _isLoadingProducts = false;
+      notifyListeners();
+    }
   }
-}
 
   // ── Load Products theo Category ──────────────────────────────────────────
   Future<void> loadProductsByCategory(
@@ -174,6 +249,10 @@ class AppState extends ChangeNotifier {
         categoryId,
         includeChildren: includeChildren,
       );
+
+      for (final fav in favoriteProducts) {
+        _setFavoriteEverywhere(fav.id, true);
+      }
     } catch (e) {
       _productsError = _friendlyError(e);
       _products = [];
@@ -221,7 +300,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  // Giữ lại hàm cũ để HomeScreen hoặc file cũ gọi không lỗi
   Future<void> loadCategories() async {
     await loadRootCategories();
   }

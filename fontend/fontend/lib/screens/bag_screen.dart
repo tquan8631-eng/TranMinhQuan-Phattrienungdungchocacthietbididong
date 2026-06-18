@@ -285,14 +285,28 @@ class _BagScreenState extends State<BagScreen> {
                         ProductDetailScreen(product: cartItem.product))),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                cartItem.product.imageUrl,
-                width: 80,
-                height: 100,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    Container(width: 80, height: 100, color: AppTheme.grey),
-              ),
+              child: (cartItem.product.imageUrl != null &&
+        cartItem.product.imageUrl!.isNotEmpty)
+    ? Image.asset(
+        'assets/images/${cartItem.product.imageUrl}',
+        width: 80,
+        height: 100,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) {
+          return Container(
+            width: 80,
+            height: 100,
+            color: AppTheme.grey,
+            child: const Icon(Icons.image),
+          );
+        },
+      )
+    : Container(
+        width: 80,
+        height: 100,
+        color: AppTheme.grey,
+        child: const Icon(Icons.image),
+      ),
             ),
           ),
           const SizedBox(width: 12),

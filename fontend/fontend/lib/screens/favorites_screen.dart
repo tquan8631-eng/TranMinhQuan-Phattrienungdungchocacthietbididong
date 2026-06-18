@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
 import '../widgets/common_widgets.dart';
+import '../screens/product_detail_screen.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -16,7 +18,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   int _selectedTag = 0;
 
   final _tags = ['Summer', 'T-Shirts', 'Shirts'];
-  final _state = AppState();
 
   Widget _favoriteImage(String? imageUrl, double width, double height) {
     if (imageUrl == null || imageUrl.isEmpty) {
@@ -63,10 +64,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _state,
-      builder: (context, _) {
-        final favs = _state.favoriteProducts;
+    return Consumer<AppState>(
+      builder: (context, state, _) {
+        final favs = state.favoriteProducts;
 
         return Scaffold(
           body: SafeArea(
@@ -92,7 +92,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     ],
                   ),
                 ),
-
                 SizedBox(
                   height: 48,
                   child: ListView.builder(
@@ -112,9 +111,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: selected
-                                ? AppTheme.black
-                                : Colors.transparent,
+                            color: selected ? AppTheme.black : Colors.transparent,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: selected
@@ -126,9 +123,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                             child: Text(
                               _tags[i],
                               style: TextStyle(
-                                color: selected
-                                    ? Colors.white
-                                    : AppTheme.black,
+                                color: selected ? Colors.white : AppTheme.black,
                                 fontSize: 13,
                               ),
                             ),
@@ -138,7 +133,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     },
                   ),
                 ),
-
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -170,9 +164,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     ],
                   ),
                 ),
-
                 const Divider(height: 1),
-
                 Expanded(
                   child: favs.isEmpty
                       ? const Center(
@@ -187,9 +179,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                               SizedBox(height: 16),
                               Text(
                                 'No favorites yet',
-                                style: TextStyle(
-                                  color: AppTheme.greyText,
-                                ),
+                                style: TextStyle(color: AppTheme.greyText),
                               ),
                             ],
                           ),
@@ -218,104 +208,136 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                               itemBuilder: (context, i) {
                                 final p = favs[i];
 
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  padding: const EdgeInsets.only(right: 8),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: const BorderRadius.only(
-                                          topLeft: Radius.circular(8),
-                                          bottomLeft: Radius.circular(8),
-                                        ),
-                                        child: _favoriteImage(
-                                          p.imageUrl,
-                                          80,
-                                          104,
+                                return GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ProductDetailScreen(
+                                          product: p,
                                         ),
                                       ),
-                                      const SizedBox(width: 12),
-
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                    );
+                                  },
+                                  child: Container(
+                                    margin: const EdgeInsets.only(bottom: 12),
+                                    padding: const EdgeInsets.only(right: 8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius: const BorderRadius.only(
+                                            topLeft: Radius.circular(8),
+                                            bottomLeft: Radius.circular(8),
+                                          ),
+                                          child: _favoriteImage(
+                                            p.imageUrl,
+                                            80,
+                                            104,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                p.brand,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: AppTheme.greyText,
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                              Text(
+                                                p.name,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                              Text(
+                                                'Color: ${p.colors.first}, Size: L',
+                                                style: const TextStyle(
+                                                  color: AppTheme.greyText,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              StarRating(
+                                                rating: p.rating,
+                                                reviewCount: p.reviewCount,
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                '\$${p.price}',
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Column(
                                           children: [
-                                            Text(
-                                              p.brand,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
+                                            GestureDetector(
+                                              onTap: () {
+                                                state.toggleFavorite(p);
+                                              },
+                                              child: const Icon(
+                                                Icons.close,
+                                                size: 18,
                                                 color: AppTheme.greyText,
-                                                fontSize: 11,
                                               ),
                                             ),
-                                            Text(
-                                              p.name,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 16,
-                                              ),
-                                            ),
-                                            Text(
-                                              'Color: ${p.colors.first}, Size: L',
-                                              style: const TextStyle(
-                                                color: AppTheme.greyText,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            StarRating(
-                                              rating: p.rating,
-                                              reviewCount: p.reviewCount,
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              '\$${p.price}',
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 16,
+                                            const SizedBox(height: 24),
+                                            GestureDetector(
+                                              onTap: () {
+                                                state.addToCart(
+                                                  p,
+                                                  'L',
+                                                  p.colors.isNotEmpty
+                                                      ? p.colors.first
+                                                      : 'Black',
+                                                );
+
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      '${p.name} added to bag',
+                                                    ),
+                                                    backgroundColor:
+                                                        AppTheme.primary,
+                                                  ),
+                                                );
+                                              },
+                                              child: Container(
+                                                width: 36,
+                                                height: 36,
+                                                decoration: const BoxDecoration(
+                                                  color: AppTheme.primary,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                child: const Icon(
+                                                  Icons.shopping_cart_outlined,
+                                                  size: 18,
+                                                  color: Colors.white,
+                                                ),
                                               ),
                                             ),
                                           ],
                                         ),
-                                      ),
-
-                                      Column(
-                                        children: [
-                                          GestureDetector(
-                                            onTap: () {
-                                              _state.toggleFavorite(p);
-                                            },
-                                            child: const Icon(
-                                              Icons.close,
-                                              size: 18,
-                                              color: AppTheme.greyText,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 24),
-                                          Container(
-                                            width: 36,
-                                            height: 36,
-                                            decoration: const BoxDecoration(
-                                              color: AppTheme.primary,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: const Icon(
-                                              Icons.shopping_cart_outlined,
-                                              size: 18,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 );
                               },

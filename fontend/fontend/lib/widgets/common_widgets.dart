@@ -155,14 +155,16 @@ class ProductCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(
-                      product.isFavorite
-                          ? Icons.favorite
-                          : Icons.favorite_border,
-                      size: 18,
-                      color: product.isFavorite
-                          ? AppTheme.primary
-                          : AppTheme.greyText,
+                    child: Consumer<AppState>(
+                      builder: (context, state, _) {
+                        final fav = state.isFavorite(product);
+
+                        return Icon(
+                          fav ? Icons.favorite : Icons.favorite_border,
+                          size: 18,
+                          color: fav ? AppTheme.primary : AppTheme.greyText,
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -319,13 +321,15 @@ class ProductCard extends StatelessWidget {
             padding: const EdgeInsets.only(right: 12),
             child: GestureDetector(
               onTap: () => showAddToFavoriteSheet(context, product),
-              child: Icon(
-                product.isFavorite
-                    ? Icons.favorite
-                    : Icons.favorite_border,
-                color: product.isFavorite
-                    ? AppTheme.primary
-                    : AppTheme.greyText,
+              child: Consumer<AppState>(
+                builder: (context, state, _) {
+                  final fav = state.isFavorite(product);
+
+                  return Icon(
+                    fav ? Icons.favorite : Icons.favorite_border,
+                    color: fav ? AppTheme.primary : AppTheme.greyText,
+                  );
+                },
               ),
             ),
           ),
@@ -336,8 +340,7 @@ class ProductCard extends StatelessWidget {
 }
 
 void showAddToFavoriteSheet(BuildContext context, Product product) {
-  String selectedSize =
-      product.sizes.isNotEmpty ? product.sizes.first : 'M';
+  String selectedSize = product.sizes.isNotEmpty ? product.sizes.first : 'M';
 
   showModalBottomSheet(
     context: context,
@@ -401,9 +404,8 @@ void showAddToFavoriteSheet(BuildContext context, Product product) {
                           child: Text(
                             size,
                             style: TextStyle(
-                              color: selected
-                                  ? Colors.white
-                                  : AppTheme.black,
+                              color:
+                                  selected ? Colors.white : AppTheme.black,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

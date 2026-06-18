@@ -729,24 +729,32 @@ class _SectionHeader extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class _HorizontalNewProducts extends StatelessWidget {
   final AppState state;
-  const _HorizontalNewProducts({required this.state});
+
+  const _HorizontalNewProducts({
+    required this.state,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (state.isLoadingProducts && state.products.isEmpty) {
-      return _HorizontalSkeleton(height: 200, itemWidth: 130);
+      return _HorizontalSkeleton(height: 265, itemWidth: 160);
     }
+
     final newProducts = state.newProducts;
-    if (newProducts.isEmpty) return const SizedBox.shrink();
+
+    if (newProducts.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     return SizedBox(
-      height: 200,
+      height: 265,
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
         itemCount: newProducts.length,
         itemBuilder: (context, i) {
           final product = newProducts[i];
+
           return GestureDetector(
             onTap: () => Navigator.push(
               context,
@@ -755,23 +763,82 @@ class _HorizontalNewProducts extends StatelessWidget {
               ),
             ),
             child: Container(
-              width: 130,
+              width: 160,
               margin: const EdgeInsets.only(right: 12, top: 8, bottom: 8),
-              child: Stack(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: _ProductImage(
-                      imageUrl: product.imageUrl,
-                      name: product.name,
-                      width: 130,
-                      height: 190,
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: _ProductImage(
+                            imageUrl: product.imageUrl,
+                            name: product.name,
+                            width: 160,
+                            height: double.infinity,
+                          ),
+                        ),
+                        Positioned(
+                          top: 8,
+                          left: 8,
+                          child: _Badge(
+                            label: 'NEW',
+                            color: AppTheme.black,
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 8,
+                          right: 8,
+                          child: AnimatedBuilder(
+                            animation: state,
+                            builder: (_, __) {
+                              final fav = state.isFavorite(product);
+
+                              return GestureDetector(
+                                onTap: () => state.toggleFavorite(product),
+                                child: Container(
+                                  width: 30,
+                                  height: 30,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    fav
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                    size: 16,
+                                    color: fav
+                                        ? AppTheme.primary
+                                        : AppTheme.greyText,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    child: _Badge(label: 'NEW', color: AppTheme.black),
+                  const SizedBox(height: 6),
+                  StarRating(
+                    rating: product.rating,
+                    reviewCount: product.reviewCount,
+                  ),
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    '\$${product.price.toStringAsFixed(0)}',
+                    style: const TextStyle(
+                      color: AppTheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
